@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0e1117">
+<title>ACP Salud</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117;--bg2:#161b27;--bg3:#1e2535;--bg4:#252d3d;
+  --bd:#2a3347;--bd2:#354060;
+  --b:#29ABE2;--b2:#1a8bbf;--blt:rgba(41,171,226,.14);
+  --green:#22c55e;--glt:rgba(34,197,94,.12);
+  --red:#ef4444;--rlt:rgba(239,68,68,.12);
+  --amb:#f59e0b;--alt:rgba(245,158,11,.12);
+  --purple:#a78bfa;--plt:rgba(167,139,250,.12);
+  --ink:#f0f4f8;--ink2:#94a3b8;--ink3:#64748b;--ink4:#334155;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --head:'Syne',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+  --r:10px;--r8:8px;--r6:6px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);min-height:100vh}
+
+/* ── AUTH ── */
+#auth-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:linear-gradient(135deg,var(--bg) 0%,#0a1628 100%);
+}
+.auth-card{
+  background:var(--bg2);border:1px solid var(--bd2);border-radius:16px;
+  padding:32px 28px;width:100%;max-width:400px;
+  box-shadow:0 24px 80px rgba(0,0,0,.5);
+}
+.auth-logo{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:8px}
+.auth-box{background:var(--b);padding:5px 8px 5px 7px;border-radius:4px 0 0 4px}
+.auth-a{font-family:var(--head);font-size:24px;font-weight:800;color:#fff;line-height:1}
+.auth-cp{font-family:var(--head);font-size:24px;font-weight:800;color:var(--bg2);line-height:1}
+.auth-sal{font-family:var(--head);font-size:24px;font-weight:800;color:var(--b);padding:5px 0 5px 4px;line-height:1}
+.auth-sub{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.18em;color:var(--ink3);text-align:center;margin-bottom:28px}
+.auth-field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.auth-field label{font-family:var(--mono);font-size:8.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink3)}
+.auth-field input{
+  background:var(--bg3);border:1.5px solid var(--bd2);border-radius:var(--r8);
+  color:var(--ink);font-family:var(--sans);font-size:15px;padding:11px 14px;
+  outline:none;min-height:48px;transition:border-color .15s;
+}
+.auth-field input:focus{border-color:var(--b)}
+.auth-btn{
+  width:100%;background:var(--b);color:#fff;border:none;border-radius:var(--r8);
+  font-family:var(--head);font-size:15px;font-weight:800;padding:14px;
+  cursor:pointer;min-height:52px;transition:all .15s;margin-top:4px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.auth-btn:hover{background:var(--b2)}
+.auth-btn:disabled{opacity:.5;cursor:not-allowed}
+.auth-err{color:var(--red);font-size:12px;text-align:center;margin-top:8px;min-height:18px}
+
+/* ── APP LAYOUT ── */
+#app-screen{display:none;min-height:100vh;flex-direction:column}
+#app-screen.visible{display:flex}
+
+/* ── TOP BAR ── */
+#topbar{
+  height:56px;background:var(--bg2);border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;
+  position:sticky;top:0;z-index:200;
+}
+.tb-logo{display:flex;align-items:center;gap:0;text-decoration:none}
+.tb-box{background:var(--b);padding:3px 5px 3px 4px;border-radius:3px 0 0 3px}
+.tb-a{font-family:var(--head);font-size:15px;font-weight:800;color:#fff;line-height:1}
+.tb-cp{font-family:var(--head);font-size:15px;font-weight:800;color:var(--bg2);line-height:1}
+.tb-sal{font-family:var(--head);font-size:15px;font-weight:800;color:var(--b);padding:3px 0 3px 3px;line-height:1}
+.tb-sep{width:1px;height:28px;background:var(--bd);margin:0 4px}
+#tb-section-name{font-family:var(--head);font-size:14px;font-weight:700;color:var(--ink2)}
+.tb-spacer{flex:1}
+.tb-btn{
+  background:transparent;border:1px solid var(--bd);border-radius:var(--r6);
+  color:var(--ink3);font-family:var(--sans);font-size:11.5px;font-weight:500;
+  padding:6px 12px;cursor:pointer;transition:all .15s;min-height:36px;
+  display:flex;align-items:center;gap:6px;
+}
+.tb-btn:hover{border-color:var(--b);color:var(--b)}
+#tb-user{font-family:var(--mono);font-size:10px;color:var(--ink3)}
+
+/* ── MAIN LAYOUT ── */
+#main-layout{display:flex;flex:1;overflow:hidden}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:200px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--bd);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.sb-section{padding:12px 8px}
+.sb-section-lbl{
+  font-family:var(--mono);font-size:7px;text-transform:uppercase;
+  letter-spacing:.18em;color:var(--ink4);padding:0 8px 6px;
+}
+.sb-item{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;
+  border-radius:var(--r6);cursor:pointer;border:none;background:none;
+  width:100%;text-align:left;color:var(--ink3);font-size:12px;font-weight:500;
+  font-family:var(--sans);transition:all .12s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.sb-item:hover{background:var(--bg3);color:var(--ink2)}
+.sb-item.active{background:var(--blt);color:var(--b)}
+.sb-item .si{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sb-pac-name{
+  padding:10px 16px;font-family:var(--head);font-size:13px;font-weight:700;
+  color:var(--ink);border-bottom:1px solid var(--bd);
+}
+.sb-pac-sub{font-size:10px;color:var(--ink3);font-weight:400;margin-top:1px}
+
+/* ── CONTENT ── */
+#content{flex:1;overflow-y:auto;padding:20px 24px 60px;-webkit-overflow-scrolling:touch}
+
+/* ── PAGE HEADER ── */
+.page-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.page-title{font-family:var(--head);font-size:22px;font-weight:800;color:var(--ink)}
+.page-title span{color:var(--b)}
+.page-sub{font-size:12px;color:var(--ink3);margin-top:2px}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── BUTTONS ── */
+.btn{
+  font-family:var(--sans);font-size:12px;font-weight:600;padding:8px 18px;
+  border-radius:var(--r6);cursor:pointer;border:none;transition:all .15s;
+  display:inline-flex;align-items:center;gap:6px;min-height:38px;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.btn:active{transform:scale(.97)}
+.btn-b{background:var(--b);color:#fff}.btn-b:hover{background:var(--b2)}
+.btn-g{background:var(--green);color:#fff}.btn-g:hover{background:#16a34a}
+.btn-ghost{background:transparent;border:1px solid var(--bd2);color:var(--ink2)}
+.btn-ghost:hover{border-color:var(--b);color:var(--b)}
+.btn-red{background:var(--rlt);border:1px solid rgba(239,68,68,.3);color:var(--red)}
+.btn-sm{padding:6px 14px;font-size:11px;min-height:34px}
+.btn-xs{padding:4px 10px;font-size:10px;min-height:30px;border-radius:4px}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px;transition:border-color .15s}
+.card:hover{border-color:var(--bd2)}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.card-title{
+  font-family:var(--head);font-size:12px;font-weight:700;color:var(--ink2);
+  text-transform:uppercase;letter-spacing:.07em;
+  display:flex;align-items:center;gap:6px;
+}
+.card-title::before{content:'';width:3px;height:13px;border-radius:2px;background:var(--b);flex-shrink:0}
+.card-title.g::before{background:var(--green)}
+.card-title.a::before{background:var(--amb)}
+.card-title.p::before{background:var(--purple)}
+.card-title.r::before{background:var(--red)}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gcol{display:flex;flex-direction:column;gap:10px}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r8);
+  padding:13px 15px;position:relative;overflow:hidden;
+}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2.5px}
+.stat-card.b::after{background:var(--b)}
+.stat-card.g::after{background:var(--green)}
+.stat-card.a::after{background:var(--amb)}
+.stat-card.r::after{background:var(--red)}
+.stat-card.p::after{background:var(--purple)}
+.stat-lbl{font-family:var(--mono);font-size:8px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink3);margin-bottom:5px}
+.stat-val{font-family:var(--head);font-size:26px;font-weight:800;color:var(--ink);line-height:1}
+.stat-unit{font-size:11px;color:var(--ink3);margin-left:2px}
+.stat-d{font-size:10px;margin-top:3px}
+.stat-d.up{color:var(--green)}.stat-d.dn{color:var(--red)}.stat-d.neu{color:var(--ink3)}
+
+/* ── FORM ── */
+.f{display:flex;flex-direction:column;gap:4px}
+.f-lbl{font-family:var(--mono);font-size:8px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink3)}
+.f input,.f select,.f textarea{
+  font-family:var(--sans);font-size:13px;color:var(--ink);
+  background:var(--bg3);border:1.5px solid var(--bd);border-radius:var(--r6);
+  padding:9px 12px;outline:none;width:100%;min-height:42px;transition:border-color .15s;
+  -webkit-appearance:none;appearance:none;
+}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--b)}
+.f textarea{resize:vertical;min-height:72px;line-height:1.55;font-size:12px}
+.f select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+  padding-right:32px;cursor:pointer;
+}
+
+/* ── CHIPS ── */
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.chip{
+  font-size:11px;font-weight:500;padding:5px 12px;border-radius:99px;
+  border:1.5px solid var(--bd2);cursor:pointer;user-select:none;
+  transition:all .12s;color:var(--ink3);background:transparent;
+  min-height:34px;display:inline-flex;align-items:center;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--b);border-color:var(--b);color:#fff;font-weight:600}
+.chip.on-r{background:var(--red);border-color:var(--red);color:#fff}
+.chip.on-g{background:var(--green);border-color:var(--green);color:#fff}
+.chip.on-a{background:var(--amb);border-color:var(--amb);color:#fff}
+
+/* ── TABLA PACIENTES ── */
+.pac-grid{display:grid;gap:8px}
+.pac-card{
+  background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r8);
+  padding:14px 16px;cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;gap:12px;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.pac-card:hover{border-color:var(--b);background:var(--bg3)}
+.pac-avatar{
+  width:44px;height:44px;border-radius:50%;background:var(--b);
+  color:#fff;font-family:var(--head);font-size:18px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.pac-info{flex:1;min-width:0}
+.pac-name{font-family:var(--head);font-size:14px;font-weight:700;color:var(--ink)}
+.pac-meta{font-size:10.5px;color:var(--ink3);margin-top:2px}
+.pac-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.badge{
+  font-family:var(--mono);font-size:8.5px;padding:2px 8px;
+  border-radius:99px;white-space:nowrap;
+}
+.badge-b{background:var(--blt);color:var(--b)}
+.badge-g{background:var(--glt);color:var(--green)}
+.badge-r{background:var(--rlt);color:var(--red)}
+.badge-a{background:var(--alt);color:var(--amb)}
+
+/* ── TABS (dentro de paciente) ── */
+.tabs{
+  display:flex;gap:0;border-bottom:2px solid var(--bd);
+  margin-bottom:20px;overflow-x:auto;flex-shrink:0;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab-btn{
+  padding:10px 18px;border:none;background:transparent;
+  color:var(--ink3);font-family:var(--head);font-size:12px;font-weight:700;
+  cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-2px;
+  transition:all .15s;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  min-height:44px;
+}
+.tab-btn:hover{color:var(--ink2)}
+.tab-btn.active{color:var(--b);border-bottom-color:var(--b)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── EVA STEPPER ── */
+.eva-big{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 0}
+.eva-step-btn{
+  width:56px;height:56px;border-radius:12px;border:1.5px solid var(--bd2);
+  background:var(--bg3);color:var(--ink2);font-size:28px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  user-select:none;
+}
+.eva-step-btn:active{transform:scale(.92);border-color:var(--b)}
+.eva-step-val{
+  font-family:var(--head);font-size:64px;font-weight:800;color:var(--ink);
+  min-width:80px;text-align:center;line-height:1;
+}
+
+/* ── SEMÁFORO ── */
+.semaforo{
+  display:flex;align-items:center;gap:14px;
+  padding:12px 16px;border-radius:var(--r8);border:1px solid var(--bd);
+  background:var(--bg3);margin-bottom:12px;
+}
+.sem-emoji{font-size:40px;flex-shrink:0}
+.sem-criterio{font-size:14px;font-weight:700}
+.sem-desc{font-size:11px;color:var(--ink3);margin-top:2px}
+
+/* ── CHART ── */
+.chart-wrap{position:relative}
+canvas{display:block;width:100%!important}
+
+/* ── OBJETIVOS ── */
+.obj-card{
+  background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r8);
+  padding:12px 14px;margin-bottom:8px;
+}
+.obj-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.obj-plazo{
+  font-family:var(--mono);font-size:8px;text-transform:uppercase;
+  letter-spacing:.12em;padding:2px 8px;border-radius:99px;
+}
+.obj-cp{background:var(--rlt);color:var(--red)}
+.obj-mp{background:var(--alt);color:var(--amb)}
+.obj-lp{background:var(--glt);color:var(--green)}
+.obj-text{font-size:13px;color:var(--ink);line-height:1.5}
+.obj-estado{display:flex;gap:5px;margin-top:6px}
+
+/* ── SESIONES PLAN ── */
+.ses-item{
+  background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r8);
+  padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:all .12s;
+}
+.ses-item:hover{border-color:var(--b)}
+.ses-hd{display:flex;align-items:center;gap:10px}
+.ses-num{
+  background:var(--b);color:#fff;font-family:var(--mono);
+  font-size:10px;padding:2px 8px;border-radius:4px;flex-shrink:0;
+}
+.ses-name{font-size:13px;font-weight:600;color:var(--ink);flex:1}
+.ses-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+
+/* ── ACWR ZONES ── */
+.acwr-zone{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  border-radius:var(--r8);margin-bottom:6px;
+}
+.acwr-sweet{background:var(--glt);border:1px solid rgba(34,197,94,.2)}
+.acwr-caution{background:var(--alt);border:1px solid rgba(245,158,11,.25)}
+.acwr-danger{background:var(--rlt);border:1px solid rgba(239,68,68,.25)}
+.acwr-num{font-family:var(--mono);font-size:20px;font-weight:500;min-width:48px}
+.acwr-info strong{font-size:12px;font-weight:700;display:block}
+.acwr-info span{font-size:10.5px;color:var(--ink3)}
+
+/* ── PERFIL RIESGO ── */
+.riesgo-item{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r8);
+  margin-bottom:6px;
+}
+.riesgo-check{
+  width:22px;height:22px;border-radius:5px;border:1.5px solid var(--bd2);
+  background:transparent;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;font-size:12px;transition:all .12s;flex-shrink:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.riesgo-check.checked.r{background:var(--red);border-color:var(--red);color:#fff}
+.riesgo-check.checked.a{background:var(--amb);border-color:var(--amb);color:#fff}
+.riesgo-text{font-size:12px;color:var(--ink2);flex:1}
+.riesgo-badge{font-family:var(--mono);font-size:8px;padding:2px 7px;border-radius:99px;flex-shrink:0}
+
+/* ── MODAL ── */
+.modal-ov{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;
+  align-items:center;justify-content:center;padding:16px;
+}
+.modal-ov.show{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--bd2);border-radius:14px;
+  width:100%;max-width:520px;max-height:88vh;overflow-y:auto;
+  box-shadow:0 24px 80px rgba(0,0,0,.5);
+}
+.modal-hd{
+  padding:16px 20px 12px;border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:var(--bg2);z-index:1;
+}
+.modal-title{font-family:var(--head);font-size:15px;font-weight:800;color:var(--ink)}
+.modal-close{background:none;border:none;color:var(--ink3);cursor:pointer;font-size:20px;min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.modal-footer{display:flex;gap:8px;padding:0 20px 16px}
+
+/* ── DIVIDER ── */
+.div{height:1px;background:var(--bd);margin:10px 0}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:48px 20px;color:var(--ink3)}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.5}
+.empty strong{color:var(--ink2);font-size:14px;display:block;margin-bottom:6px}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:20px;right:16px;
+  background:var(--bg4);color:var(--ink);border:1px solid var(--bd2);
+  padding:10px 16px;border-radius:var(--r8);font-size:12px;z-index:9999;
+  opacity:0;transition:opacity .3s;box-shadow:0 4px 20px rgba(0,0,0,.4);max-width:280px;
+}
+
+/* ── BOTTOM NAV (tablet) ── */
+#bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:var(--bg2);border-top:1px solid var(--bd);
+  padding:6px 4px env(safe-area-inset-bottom,4px);z-index:300;
+  justify-content:space-around;
+}
+.bnav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 4px;border:none;background:transparent;color:var(--ink3);
+  cursor:pointer;border-radius:8px;transition:all .15s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;font-family:var(--sans);
+}
+.bnav-btn:active{background:var(--bg3)}
+.bnav-btn.active{color:var(--b)}
+.bnav-icon{font-size:20px;line-height:1}
+.bnav-lbl{font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  #sidebar{display:none}
+  #bottom-nav{display:flex}
+  #content{padding:14px 12px 80px}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr}
+  .g2{grid-template-columns:1fr}
+  .page-title{font-size:18px}
+  .f input,.f select,.f textarea{font-size:16px;min-height:48px}
+  .chip{min-height:40px;font-size:12px;padding:7px 14px}
+}
+@media(max-width:600px){
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr}
+  .tabs{margin-bottom:14px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH ══ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-box"><span class="auth-a">A</span><span class="auth-cp">CP</span></div>
+      <span class="auth-sal">SALUD</span>
+    </div>
+    <div class="auth-sub">Las personas primero</div>
+    <div class="auth-field">
+      <label>Email</label>
+      <input type="email" id="auth-email" placeholder="tu@email.com" autocomplete="email">
+    </div>
+    <div class="auth-field">
+      <label>Contraseña</label>
+      <input type="password" id="auth-pass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="auth-btn" id="auth-btn" onclick="doLogin()">
+      <span>Entrar</span>
+    </button>
+    <div class="auth-err" id="auth-err"></div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app-screen">
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <a class="tb-logo" href="#" onclick="navTo('pacientes');return false">
+      <div class="tb-box"><span class="tb-a">A</span><span class="tb-cp">CP</span></div>
+      <span class="tb-sal">SALUD</span>
+    </a>
+    <div class="tb-sep"></div>
+    <span id="tb-section-name">Pacientes</span>
+    <div class="tb-spacer"></div>
+    <span id="tb-user" class="tb-btn" style="cursor:default"></span>
+    <button class="tb-btn" onclick="doLogout()">↩ Salir</button>
+  </div>
+
+  <div id="main-layout">
+    <!-- SIDEBAR -->
+    <nav id="sidebar">
+      <div class="sb-section">
+        <div class="sb-section-lbl">Principal</div>
+        <button class="sb-item active" id="sb-pacientes" onclick="navTo('pacientes')"><span class="si">👥</span>Pacientes</button>
+      </div>
+      <div id="sb-pac-section" style="display:none;border-top:1px solid var(--bd)">
+        <div class="sb-pac-name" id="sb-pac-name-display">—</div>
+        <div class="sb-section">
+          <button class="sb-item" id="sb-valoracion" onclick="navToTab('valoracion')"><span class="si">📋</span>Valoración</button>
+          <button class="sb-item" id="sb-objetivos" onclick="navToTab('objetivos')"><span class="si">🎯</span>Objetivos</button>
+          <button class="sb-item" id="sb-tratamiento" onclick="navToTab('tratamiento')"><span class="si">💊</span>Tratamiento</button>
+          <button class="sb-item" id="sb-riesgo" onclick="navToTab('riesgo')"><span class="si">⚠️</span>Perfil de riesgo</button>
+          <button class="sb-item" id="sb-resumen" onclick="navToTab('resumen')"><span class="si">📊</span>Resumen de fase</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div id="content">
+
+      <!-- ══ VISTA: PACIENTES ══ -->
+      <div id="view-pacientes" class="view">
+        <div class="page-hd">
+          <div>
+            <div class="page-title">👥 <span>Pacientes</span></div>
+            <div class="page-sub">Gestión de pacientes · ACP Salud</div>
+          </div>
+          <div class="page-actions">
+            <input id="pac-search" type="text" placeholder="🔍 Buscar..." oninput="filterPacientes(this.value)"
+              style="background:var(--bg3);border:1.5px solid var(--bd);border-radius:var(--r6);color:var(--ink);font-family:var(--sans);font-size:13px;padding:7px 13px;outline:none;min-height:38px;min-width:180px;transition:border-color .15s"
+              onfocus="this.style.borderColor='var(--b)'" onblur="this.style.borderColor='var(--bd)'">
+            <button class="btn btn-b" onclick="openNewPacModal()">+ Nuevo paciente</button>
+          </div>
+        </div>
+        <div id="pac-list" class="pac-grid"></div>
+      </div>
+
+      <!-- ══ VISTA: PACIENTE DETALLE ══ -->
+      <div id="view-paciente" class="view" style="display:none">
+        <div class="page-hd">
+          <div>
+            <div class="page-title" id="pac-detail-name">—</div>
+            <div class="page-sub" id="pac-detail-meta">—</div>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-ghost btn-sm" onclick="navTo('pacientes')">← Pacientes</button>
+            <button class="btn btn-red btn-sm" onclick="deletePaciente()">🗑 Eliminar</button>
+          </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs" id="pac-tabs">
+          <button class="tab-btn active" onclick="switchTab('valoracion',this)">📋 Valoración</button>
+          <button class="tab-btn" onclick="switchTab('objetivos',this)">🎯 Objetivos</button>
+          <button class="tab-btn" onclick="switchTab('tratamiento',this)">💊 Tratamiento</button>
+          <button class="tab-btn" onclick="switchTab('riesgo',this)">⚠️ Perfil de riesgo</button>
+          <button class="tab-btn" onclick="switchTab('resumen',this)">📊 Resumen de fase</button>
+        </div>
+
+        <!-- TAB: VALORACIÓN -->
+        <div id="tab-valoracion" class="tab-panel active">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div style="font-family:var(--head);font-size:14px;font-weight:700;color:var(--ink2)">Valoraciones registradas</div>
+            <button class="btn btn-b btn-sm" onclick="openNewValModal()">+ Nueva valoración</button>
+          </div>
+          <div id="val-list"></div>
+        </div>
+
+        <!-- TAB: OBJETIVOS -->
+        <div id="tab-objetivos" class="tab-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div style="font-family:var(--head);font-size:14px;font-weight:700;color:var(--ink2)">Objetivos terapéuticos</div>
+            <button class="btn btn-b btn-sm" onclick="openNewObjModal()">+ Añadir objetivo</button>
+          </div>
+          <div id="obj-list"></div>
+        </div>
+
+        <!-- TAB: TRATAMIENTO -->
+        <div id="tab-tratamiento" class="tab-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div style="font-family:var(--head);font-size:14px;font-weight:700;color:var(--ink2)">Sesiones de tratamiento</div>
+            <button class="btn btn-b btn-sm" onclick="openNewSesModal()">+ Nueva sesión</button>
+          </div>
+          <div id="ses-list-tab"></div>
+        </div>
+
+        <!-- TAB: PERFIL DE RIESGO -->
+        <div id="tab-riesgo" class="tab-panel">
+          <div class="g2" style="margin-bottom:16px">
+            <div class="card">
+              <div class="card-hd"><div class="card-title r">🔴 Banderas rojas</div></div>
+              <div id="riesgo-rojas"></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><div class="card-title a">🟡 Factores psicosociales</div></div>
+              <div id="riesgo-amarillas"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-title">📝 Notas perfil de riesgo</div></div>
+            <textarea id="riesgo-notas" rows="3" placeholder="Factores específicos de riesgo, observaciones clínicas..."
+              style="width:100%;background:var(--bg3);border:1.5px solid var(--bd);border-radius:var(--r6);color:var(--ink);font-family:var(--sans);font-size:13px;padding:10px 12px;outline:none;resize:none;min-height:80px;transition:border-color .15s"
+              onchange="saveRiesgoNotas()"
+              onfocus="this.style.borderColor='var(--b)'" onblur="this.style.borderColor='var(--bd)'"></textarea>
+            <button class="btn btn-b btn-sm" style="margin-top:8px" onclick="saveRiesgoNotas()">💾 Guardar notas</button>
+          </div>
+        </div>
+
+        <!-- TAB: RESUMEN DE FASE -->
+        <div id="tab-resumen" class="tab-panel">
+          <!-- Stats -->
+          <div class="stat-grid" id="resumen-stats">
+            <div class="stat-card b"><div class="stat-lbl">EVA actual</div><div class="stat-val" id="rs-eva">—<span class="stat-unit">/10</span></div><div class="stat-d neu" id="rs-eva-d">Sin datos</div></div>
+            <div class="stat-card g"><div class="stat-lbl">Sesiones totales</div><div class="stat-val" id="rs-ses">0</div><div class="stat-d neu">registradas</div></div>
+            <div class="stat-card a"><div class="stat-lbl">ACWR ratio</div><div class="stat-val" id="rs-acwr">—</div><div class="stat-d neu" id="rs-acwr-d">carga aguda/crónica</div></div>
+            <div class="stat-card p"><div class="stat-lbl">Carga semana</div><div class="stat-val" id="rs-carga">—<span class="stat-unit">UA</span></div><div class="stat-d neu">acumulada</div></div>
+          </div>
+          <!-- Gráfica EVA -->
+          <div class="g2" style="margin-bottom:14px">
+            <div class="card">
+              <div class="card-hd"><div class="card-title">Evolución EVA por sesión</div></div>
+              <div class="chart-wrap" style="height:160px"><canvas id="ch-eva"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><div class="card-title a">ACWR — Ratio carga aguda/crónica</div></div>
+              <div class="chart-wrap" style="height:160px"><canvas id="ch-acwr"></canvas></div>
+            </div>
+          </div>
+          <!-- Volumen e intensidad por sesión -->
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-hd"><div class="card-title g">Volumen · Intensidad · Kg por sesión</div></div>
+            <div class="chart-wrap" style="height:180px"><canvas id="ch-carga"></canvas></div>
+          </div>
+          <!-- Semáforo ACWR -->
+          <div class="card">
+            <div class="card-hd"><div class="card-title a">Zonas ACWR</div></div>
+            <div class="acwr-zone acwr-danger"><div class="acwr-num" style="color:var(--red)">&lt;0.8</div><div class="acwr-info"><strong style="color:var(--red)">Infraentrenamiento</strong><span>Riesgo de desadaptación. Incrementar carga gradualmente.</span></div></div>
+            <div class="acwr-zone acwr-sweet"><div class="acwr-num" style="color:var(--green)">0.8–1.3</div><div class="acwr-info"><strong style="color:var(--green)">Zona óptima</strong><span>Sweet spot. Continuar progresión normal.</span></div></div>
+            <div class="acwr-zone acwr-caution"><div class="acwr-num" style="color:var(--amb)">1.3–1.5</div><div class="acwr-info"><strong style="color:var(--amb)">Precaución</strong><span>Spike de carga. Monitorizar síntomas.</span></div></div>
+            <div class="acwr-zone acwr-danger"><div class="acwr-num" style="color:var(--red)">&gt;1.5</div><div class="acwr-info"><strong style="color:var(--red)">Alto riesgo lesión</strong><span>Reducir carga aguda inmediatamente.</span></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main-layout -->
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav">
+    <button class="bnav-btn active" id="bn-pacs" onclick="navTo('pacientes')"><span class="bnav-icon">👥</span><span class="bnav-lbl">Pacientes</span></button>
+    <button class="bnav-btn" id="bn-val" onclick="navToTab('valoracion')" style="display:none"><span class="bnav-icon">📋</span><span class="bnav-lbl">Valoración</span></button>
+    <button class="bnav-btn" id="bn-obj" onclick="navToTab('objetivos')" style="display:none"><span class="bnav-icon">🎯</span><span class="bnav-lbl">Objetivos</span></button>
+    <button class="bnav-btn" id="bn-trat" onclick="navToTab('tratamiento')" style="display:none"><span class="bnav-icon">💊</span><span class="bnav-lbl">Trat.</span></button>
+    <button class="bnav-btn" id="bn-res" onclick="navToTab('resumen')" style="display:none"><span class="bnav-icon">📊</span><span class="bnav-lbl">Resumen</span></button>
+  </nav>
+</div><!-- /app-screen -->
+
+<!-- ══ MODAL: NUEVO PACIENTE ══ -->
+<div class="modal-ov" id="modal-pac">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">👤 Nuevo paciente</div>
+      <button class="modal-close" onclick="closeModal('modal-pac')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="g2">
+        <div class="f"><span class="f-lbl">Nombre *</span><input type="text" id="np-nombre" placeholder="Nombre y apellidos"></div>
+        <div class="f"><span class="f-lbl">Fecha de nacimiento</span><input type="date" id="np-fnac"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><span class="f-lbl">Teléfono</span><input type="tel" id="np-tel" placeholder="+34 600..."></div>
+        <div class="f"><span class="f-lbl">Email</span><input type="email" id="np-email" placeholder="paciente@email.com"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><span class="f-lbl">Ocupación</span><input type="text" id="np-ocup" placeholder="Profesión"></div>
+        <div class="f"><span class="f-lbl">Deporte / Actividad física</span><input type="text" id="np-deporte" placeholder="Fútbol, natación..."></div>
+      </div>
+      <div class="f"><span class="f-lbl">Notas iniciales</span><textarea id="np-notas" placeholder="Motivo de derivación, contexto..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-pac')">Cancelar</button>
+      <button class="btn btn-b" onclick="savePaciente()">💾 Guardar paciente</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: NUEVA VALORACIÓN ══ -->
+<div class="modal-ov" id="modal-val">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-hd">
+      <div class="modal-title">📋 Nueva valoración</div>
+      <button class="modal-close" onclick="closeModal('modal-val')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="g2">
+        <div class="f"><span class="f-lbl">Fecha *</span><input type="date" id="nv-fecha"></div>
+        <div class="f"><span class="f-lbl">Motivo / Problema</span><input type="text" id="nv-motivo" placeholder="Lumbalgia, cervicalgia..."></div>
+      </div>
+      <div class="f"><span class="f-lbl">Queja principal</span><textarea id="nv-queja" rows="2" placeholder='"Me duele cuando..."'></textarea></div>
+      <div class="g2">
+        <div class="f">
+          <span class="f-lbl">EVA inicial (0–10)</span>
+          <div class="eva-big" style="justify-content:flex-start;gap:10px;padding:6px 0">
+            <button class="eva-step-btn" style="width:44px;height:44px;font-size:22px" ontouchstart="" onclick="stepNvEva(-1)">−</button>
+            <div id="nv-eva-val" style="font-family:var(--head);font-size:48px;font-weight:800;color:var(--ink);min-width:60px;text-align:center;line-height:1">0</div>
+            <button class="eva-step-btn" style="width:44px;height:44px;font-size:22px" ontouchstart="" onclick="stepNvEva(1)">+</button>
+          </div>
+        </div>
+        <div class="f">
+          <span class="f-lbl">Mecanismo del dolor</span>
+          <select id="nv-mec">
+            <option>—</option>
+            <option>Nociceptivo musculoesquelético</option>
+            <option>Nociceptivo inflamatorio</option>
+            <option>Neuropático periférico</option>
+            <option>Nociplástico / SC</option>
+            <option>Mixto</option>
+          </select>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="f"><span class="f-lbl">Hipótesis diagnóstica</span><input type="text" id="nv-hip" placeholder="Diagnóstico fisioterapéutico..."></div>
+        <div class="f"><span class="f-lbl">Pronóstico</span>
+          <select id="nv-pron"><option>—</option><option>Favorable</option><option>Reservado</option><option>Incierto</option></select>
+        </div>
+      </div>
+      <div class="f"><span class="f-lbl">Observaciones / hallazgos clave</span><textarea id="nv-obs" rows="3" placeholder="Tests positivos, restricciones, compensaciones..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-val')">Cancelar</button>
+      <button class="btn btn-b" onclick="saveValoracion()">💾 Guardar valoración</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: NUEVO OBJETIVO ══ -->
+<div class="modal-ov" id="modal-obj">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">🎯 Nuevo objetivo</div>
+      <button class="modal-close" onclick="closeModal('modal-obj')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="f"><span class="f-lbl">Plazo</span>
+        <select id="no-plazo">
+          <option value="cp">Corto plazo (1–2 semanas)</option>
+          <option value="mp">Medio plazo (1–3 meses)</option>
+          <option value="lp">Largo plazo (>3 meses)</option>
+        </select>
+      </div>
+      <div class="f"><span class="f-lbl">Objetivo *</span><textarea id="no-texto" rows="3" placeholder="Ej: Reducir EVA a ≤3/10 en actividades diarias..."></textarea></div>
+      <div class="f"><span class="f-lbl">Indicador de progreso</span><input type="text" id="no-indicador" placeholder="Ej: EVA, ROM, test funcional..."></div>
+      <div class="f"><span class="f-lbl">Estado</span>
+        <select id="no-estado">
+          <option value="en-curso">En curso</option>
+          <option value="conseguido">Conseguido ✅</option>
+          <option value="no-conseguido">No conseguido ❌</option>
+          <option value="modificado">Modificado 🔄</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-obj')">Cancelar</button>
+      <button class="btn btn-b" onclick="saveObjetivo()">💾 Guardar objetivo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: NUEVA SESIÓN ══ -->
+<div class="modal-ov" id="modal-ses">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-hd">
+      <div class="modal-title">💊 Nueva sesión</div>
+      <button class="modal-close" onclick="closeModal('modal-ses')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="g2">
+        <div class="f"><span class="f-lbl">Fecha *</span><input type="date" id="ns-fecha"></div>
+        <div class="f"><span class="f-lbl">Nombre / tipo de sesión</span><input type="text" id="ns-nombre" placeholder="Sesión 1, Retest, Alta..."></div>
+      </div>
+      <div class="g2">
+        <div class="f">
+          <span class="f-lbl">EVA pre-sesión (0–10)</span>
+          <div style="display:flex;align-items:center;gap:8px;padding:4px 0">
+            <button class="eva-step-btn" style="width:40px;height:40px;font-size:20px" ontouchstart="" onclick="stepNsEva('pre',-1)">−</button>
+            <div id="ns-eva-pre-val" style="font-family:var(--head);font-size:40px;font-weight:800;color:var(--ink);min-width:52px;text-align:center;line-height:1">0</div>
+            <button class="eva-step-btn" style="width:40px;height:40px;font-size:20px" ontouchstart="" onclick="stepNsEva('pre',1)">+</button>
+          </div>
+        </div>
+        <div class="f">
+          <span class="f-lbl">EVA post-sesión (0–10)</span>
+          <div style="display:flex;align-items:center;gap:8px;padding:4px 0">
+            <button class="eva-step-btn" style="width:40px;height:40px;font-size:20px" ontouchstart="" onclick="stepNsEva('post',-1)">−</button>
+            <div id="ns-eva-post-val" style="font-family:var(--head);font-size:40px;font-weight:800;color:var(--green);min-width:52px;text-align:center;line-height:1">0</div>
+            <button class="eva-step-btn" style="width:40px;height:40px;font-size:20px" ontouchstart="" onclick="stepNsEva('post',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="f"><span class="f-lbl">RPE sesión (1–10)</span>
+          <input type="number" id="ns-rpe" min="1" max="10" placeholder="7" inputmode="numeric">
+        </div>
+        <div class="f"><span class="f-lbl">Duración (min)</span>
+          <input type="number" id="ns-duracion" min="1" placeholder="60" inputmode="numeric">
+        </div>
+      </div>
+      <div class="f"><span class="f-lbl">Carga de sesión (UA = min × RPE)</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="number" id="ns-ua" placeholder="Ej: 420" inputmode="numeric" style="flex:1">
+          <button class="btn btn-ghost btn-sm" onclick="calcUA()">🔢 Calcular</button>
+        </div>
+        <div style="font-size:10px;color:var(--ink3);margin-top:3px">UA = Duración (min) × RPE</div>
+      </div>
+      <div class="f"><span class="f-lbl">Técnicas / Ejercicios realizados</span>
+        <textarea id="ns-tecnicas" rows="2" placeholder="Terapia manual, punción seca, ejercicio terapéutico..."></textarea>
+      </div>
+      <div class="f"><span class="f-lbl">Notas de sesión</span>
+        <textarea id="ns-notas" rows="3" placeholder="Hallazgos, respuesta del paciente, próxima sesión..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ses')">Cancelar</button>
+      <button class="btn btn-b" onclick="saveSesion()">💾 Guardar sesión</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══ FIREBASE ══ -->
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import{getFirestore,collection,addDoc,getDocs,doc,deleteDoc,updateDoc,query,where,orderBy,getDoc,setDoc}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const cfg={
+  apiKey:"AIzaSyBT5cj85F-QMoq1tOVSLX9k7rdB4c8ZqW4",
+  authDomain:"acp-salud.firebaseapp.com",
+  projectId:"acp-salud",
+  storageBucket:"acp-salud.firebasestorage.app",
+  messagingSenderId:"553891379835",
+  appId:"1:553891379835:web:f77ec198dc38512bf640de"
+};
+const fbApp=initializeApp(cfg);
+const auth=getAuth(fbApp);
+const db=getFirestore(fbApp);
+
+/* ── STATE ── */
+let curUser=null, curPacId=null, curPacData=null;
+let nvEva=0, nsEvaPre=0, nsEvaPost=0;
+
+/* ── HELPERS ── */
+const $=id=>document.getElementById(id);
+function toast(msg){
+  const t=$('toast');t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity='0',3000);
+}
+function closeModal(id){$(id).classList.remove('show')}
+function openModal(id){$(id).classList.add('show')}
+window.closeModal=closeModal;
+
+/* ── AUTH ── */
+onAuthStateChanged(auth,user=>{
+  if(user){curUser=user;showApp(user);}
+  else showAuth();
+});
+
+async function doLogin(){
+  const email=$('auth-email').value.trim();
+  const pass=$('auth-pass').value;
+  const btn=$('auth-btn');
+  if(!email||!pass){$('auth-err').textContent='Rellena email y contraseña';return;}
+  btn.disabled=true;btn.querySelector('span').textContent='Entrando...';
+  try{
+    await signInWithEmailAndPassword(auth,email,pass);
+  }catch(e){
+    $('auth-err').textContent=e.code==='auth/wrong-password'||e.code==='auth/user-not-found'?'Email o contraseña incorrectos':'Error: '+e.message;
+    btn.disabled=false;btn.querySelector('span').textContent='Entrar';
+  }
+}
+window.doLogin=doLogin;
+
+async function doLogout(){await signOut(auth);}
+window.doLogout=doLogout;
+
+$('auth-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+function showAuth(){
+  $('auth-screen').style.display='flex';
+  $('app-screen').classList.remove('visible');
+  $('auth-err').textContent='';
+  $('auth-btn').disabled=false;
+  $('auth-btn').querySelector('span').textContent='Entrar';
+}
+function showApp(user){
+  $('auth-screen').style.display='none';
+  $('app-screen').classList.add('visible');
+  $('tb-user').textContent=user.email;
+  loadPacientes();
+}
+
+/* ── NAVIGATION ── */
+function navTo(view){
+  document.querySelectorAll('.view').forEach(v=>v.style.display='none');
+  $('view-'+view).style.display='block';
+  $('tb-section-name').textContent=
+    view==='pacientes'?'Pacientes':
+    view==='paciente'?(curPacData?.nombre||'Paciente'):'—';
+  // Sidebar
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  if(view==='pacientes'){
+    $('sb-pacientes').classList.add('active');
+    $('sb-pac-section').style.display='none';
+    // Bottom nav
+    ['bn-val','bn-obj','bn-trat','bn-res'].forEach(id=>{const el=$(id);if(el)el.style.display='none';});
+    $('bn-pacs').parentElement.querySelector('.bnav-btn').classList.add('active');
+  }
+  if(view==='paciente'){
+    $('sb-pac-section').style.display='block';
+    ['bn-val','bn-obj','bn-trat','bn-res'].forEach(id=>{const el=$(id);if(el)el.style.display='flex';});
+  }
+}
+window.navTo=navTo;
+
+function navToTab(tab){
+  navTo('paciente');
+  switchTab(tab,null);
+}
+window.navToTab=navToTab;
+
+function switchTab(tab,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  $('tab-'+tab).classList.add('active');
+  if(btn)btn.classList.add('active');
+  else document.querySelectorAll('.tab-btn').forEach(b=>{
+    if(b.getAttribute('onclick')?.includes("'"+tab+"'"))b.classList.add('active');
+  });
+  // Sidebar
+  document.querySelectorAll('#sb-pac-section .sb-item').forEach(b=>b.classList.remove('active'));
+  const sbMap={valoracion:'sb-valoracion',objetivos:'sb-objetivos',tratamiento:'sb-tratamiento',riesgo:'sb-riesgo',resumen:'sb-resumen'};
+  if(sbMap[tab])$(sbMap[tab]).classList.add('active');
+  // Bottom nav active
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  const bnMap={valoracion:'bn-val',objetivos:'bn-obj',tratamiento:'bn-trat',riesgo:'bn-res',resumen:'bn-res'};
+  if(bnMap[tab])$(bnMap[tab])?.classList.add('active');
+  // Load data
+  if(tab==='resumen')loadResumen();
+}
+window.switchTab=switchTab;
+
+/* ── PACIENTES ── */
+let pacientesCache=[];
+
+async function loadPacientes(){
+  if(!curUser)return;
+  const q=query(collection(db,'pacientes'),where('uid','==',curUser.uid),orderBy('nombre'));
+  const snap=await getDocs(q);
+  pacientesCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderPacientes(pacientesCache);
+}
+
+function renderPacientes(list){
+  const cont=$('pac-list');
+  if(!list.length){
+    cont.innerHTML='<div class="empty"><div class="empty-icon">👥</div><strong>Sin pacientes</strong>Añade tu primer paciente con el botón de arriba.</div>';
+    return;
+  }
+  cont.innerHTML=list.map(p=>`
+    <div class="pac-card" onclick="openPaciente('${p.id}')">
+      <div class="pac-avatar">${(p.nombre||'?').charAt(0).toUpperCase()}</div>
+      <div class="pac-info">
+        <div class="pac-name">${p.nombre||'Sin nombre'}</div>
+        <div class="pac-meta">${p.fnac||''} ${p.ocupacion?'· '+p.ocupacion:''} ${p.deporte?'· '+p.deporte:''}</div>
+        <div class="pac-badges">
+          ${p.ultimoEva!==undefined?`<span class="badge ${p.ultimoEva<=3?'badge-g':p.ultimoEva<=6?'badge-a':'badge-r'}">EVA ${p.ultimoEva}/10</span>`:''}
+          ${p.numSesiones?`<span class="badge badge-b">${p.numSesiones} sesiones</span>`:''}
+          ${p.fase?`<span class="badge badge-a">${p.fase}</span>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterPacientes(q){
+  const filtered=pacientesCache.filter(p=>(p.nombre||'').toLowerCase().includes(q.toLowerCase()));
+  renderPacientes(filtered);
+}
+window.filterPacientes=filterPacientes;
+
+function openNewPacModal(){
+  ['np-nombre','np-tel','np-email','np-ocup','np-deporte','np-notas'].forEach(id=>$(id).value='');
+  $('np-fnac').value='';
+  openModal('modal-pac');
+  setTimeout(()=>$('np-nombre').focus(),100);
+}
+window.openNewPacModal=openNewPacModal;
+
+async function savePaciente(){
+  const nombre=$('np-nombre').value.trim();
+  if(!nombre){toast('⚠️ El nombre es obligatorio');return;}
+  const data={
+    uid:curUser.uid,
+    nombre,
+    fnac:$('np-fnac').value,
+    tel:$('np-tel').value,
+    email:$('np-email').value,
+    ocupacion:$('np-ocup').value,
+    deporte:$('np-deporte').value,
+    notas:$('np-notas').value,
+    createdAt:new Date().toISOString()
+  };
+  await addDoc(collection(db,'pacientes'),data);
+  closeModal('modal-pac');
+  await loadPacientes();
+  toast('✅ Paciente guardado');
+}
+window.savePaciente=savePaciente;
+
+async function openPaciente(id){
+  curPacId=id;
+  const d=await getDoc(doc(db,'pacientes',id));
+  curPacData={id,...d.data()};
+  $('pac-detail-name').textContent=curPacData.nombre;
+  $('pac-detail-meta').textContent=[
+    curPacData.fnac?'Nacimiento: '+curPacData.fnac:'',
+    curPacData.tel,curPacData.email,
+    curPacData.ocupacion,curPacData.deporte
+  ].filter(Boolean).join(' · ');
+  $('sb-pac-name-display').innerHTML=`${curPacData.nombre}<div class="sb-pac-sub">${curPacData.ocupacion||''}</div>`;
+  navTo('paciente');
+  // Load tabs
+  await Promise.all([loadValoraciones(),loadObjetivos(),loadSesiones(),loadRiesgo()]);
+  switchTab('valoracion',null);
+}
+window.openPaciente=openPaciente;
+
+async function deletePaciente(){
+  if(!confirm(`¿Eliminar a ${curPacData?.nombre}? Se eliminarán todos sus datos.`))return;
+  await deleteDoc(doc(db,'pacientes',curPacId));
+  curPacId=null;curPacData=null;
+  navTo('pacientes');
+  await loadPacientes();
+  toast('🗑 Paciente eliminado');
+}
+window.deletePaciente=deletePaciente;
+
+/* ── VALORACIONES ── */
+function openNewValModal(){
+  ['nv-motivo','nv-queja','nv-hip','nv-obs'].forEach(id=>$(id).value='');
+  $('nv-fecha').value=new Date().toISOString().split('T')[0];
+  $('nv-mec').selectedIndex=0;$('nv-pron').selectedIndex=0;
+  nvEva=0;$('nv-eva-val').textContent='0';
+  openModal('modal-val');
+}
+window.openNewValModal=openNewValModal;
+
+function stepNvEva(d){nvEva=Math.max(0,Math.min(10,nvEva+d));$('nv-eva-val').textContent=nvEva;}
+window.stepNvEva=stepNvEva;
+
+async function saveValoracion(){
+  const fecha=$('nv-fecha').value;
+  if(!fecha){toast('⚠️ La fecha es obligatoria');return;}
+  const data={
+    pacienteId:curPacId,uid:curUser.uid,
+    fecha,motivo:$('nv-motivo').value,
+    queja:$('nv-queja').value,eva:nvEva,
+    mec:$('nv-mec').value,pron:$('nv-pron').value,
+    hip:$('nv-hip').value,obs:$('nv-obs').value,
+    createdAt:new Date().toISOString()
+  };
+  await addDoc(collection(db,'valoraciones'),data);
+  await updateDoc(doc(db,'pacientes',curPacId),{ultimoEva:nvEva,ultimaVal:fecha});
+  closeModal('modal-val');
+  await loadValoraciones();
+  await loadPacientes();
+  toast('✅ Valoración guardada');
+}
+window.saveValoracion=saveValoracion;
+
+async function loadValoraciones(){
+  const q=query(collection(db,'valoraciones'),where('pacienteId','==',curPacId),orderBy('fecha','desc'));
+  const snap=await getDocs(q);
+  const vals=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const cont=$('val-list');
+  if(!vals.length){
+    cont.innerHTML='<div class="empty"><div class="empty-icon">📋</div><strong>Sin valoraciones</strong>Registra la primera valoración del paciente.</div>';
+    return;
+  }
+  cont.innerHTML=vals.map(v=>{
+    const evaCol=v.eva<=3?'var(--green)':v.eva<=6?'var(--amb)':'var(--red)';
+    const evaBg=v.eva<=3?'var(--glt)':v.eva<=6?'var(--alt)':'var(--rlt)';
+    return `<div class="card" style="margin-bottom:10px">
+      <div class="card-hd">
+        <div class="card-title">${v.fecha} · ${v.motivo||'Valoración'}</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span style="background:${evaBg};color:${evaCol};font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px">EVA ${v.eva}/10</span>
+          <button class="btn btn-red btn-xs" onclick="deleteVal('${v.id}')">✕</button>
+        </div>
+      </div>
+      ${v.queja?`<div style="font-size:12px;color:var(--ink2);margin-bottom:6px;font-style:italic">"${v.queja}"</div>`:''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${v.hip?`<span class="badge badge-b">🎯 ${v.hip}</span>`:''}
+        ${v.mec&&v.mec!=='—'?`<span class="badge" style="background:var(--plt);color:var(--purple)">${v.mec}</span>`:''}
+        ${v.pron&&v.pron!=='—'?`<span class="badge ${v.pron==='Favorable'?'badge-g':v.pron==='Reservado'?'badge-a':'badge-r'}">${v.pron}</span>`:''}
+      </div>
+      ${v.obs?`<div style="font-size:11px;color:var(--ink3);margin-top:7px;padding-top:7px;border-top:1px solid var(--bd)">${v.obs}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+async function deleteVal(id){
+  if(!confirm('¿Eliminar esta valoración?'))return;
+  await deleteDoc(doc(db,'valoraciones',id));
+  await loadValoraciones();
+  toast('🗑 Valoración eliminada');
+}
+window.deleteVal=deleteVal;
+
+/* ── OBJETIVOS ── */
+function openNewObjModal(){
+  ['no-texto','no-indicador'].forEach(id=>$(id).value='');
+  $('no-plazo').selectedIndex=0;$('no-estado').selectedIndex=0;
+  openModal('modal-obj');
+}
+window.openNewObjModal=openNewObjModal;
+
+async function saveObjetivo(){
+  const texto=$('no-texto').value.trim();
+  if(!texto){toast('⚠️ El objetivo no puede estar vacío');return;}
+  const data={
+    pacienteId:curPacId,uid:curUser.uid,
+    plazo:$('no-plazo').value,texto,
+    indicador:$('no-indicador').value,
+    estado:$('no-estado').value,
+    createdAt:new Date().toISOString()
+  };
+  await addDoc(collection(db,'objetivos'),data);
+  closeModal('modal-obj');
+  await loadObjetivos();
+  toast('✅ Objetivo guardado');
+}
+window.saveObjetivo=saveObjetivo;
+
+async function loadObjetivos(){
+  const q=query(collection(db,'objetivos'),where('pacienteId','==',curPacId),orderBy('createdAt','desc'));
+  const snap=await getDocs(q);
+  const objs=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const cont=$('obj-list');
+  if(!objs.length){cont.innerHTML='<div class="empty"><div class="empty-icon">🎯</div><strong>Sin objetivos</strong>Define los objetivos terapéuticos del paciente.</div>';return;}
+  const plazoMap={cp:{lbl:'Corto plazo',cls:'obj-cp'},mp:{lbl:'Medio plazo',cls:'obj-mp'},lp:{lbl:'Largo plazo',cls:'obj-lp'}};
+  const estadoEmoji={conseguido:'✅','no-conseguido':'❌',modificado:'🔄','en-curso':'⏳'};
+  cont.innerHTML=objs.map(o=>{
+    const p=plazoMap[o.plazo]||{lbl:'—',cls:'obj-mp'};
+    return `<div class="obj-card">
+      <div class="obj-hd">
+        <span class="obj-plazo ${p.cls}">${p.lbl}</span>
+        <span style="font-size:14px">${estadoEmoji[o.estado]||'⏳'}</span>
+        <span style="font-size:11px;color:var(--ink3);flex:1">${o.estado?.replace('-',' ')}</span>
+        <button class="btn btn-red btn-xs" onclick="deleteObj('${o.id}')">✕</button>
+      </div>
+      <div class="obj-text">${o.texto}</div>
+      ${o.indicador?`<div style="font-size:10.5px;color:var(--b);margin-top:5px">📏 ${o.indicador}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+async function deleteObj(id){
+  if(!confirm('¿Eliminar este objetivo?'))return;
+  await deleteDoc(doc(db,'objetivos',id));
+  await loadObjetivos();
+  toast('🗑 Objetivo eliminado');
+}
+window.deleteObj=deleteObj;
+
+/* ── SESIONES / TRATAMIENTO ── */
+function openNewSesModal(){
+  ['ns-nombre','ns-tecnicas','ns-notas'].forEach(id=>$(id).value='');
+  $('ns-fecha').value=new Date().toISOString().split('T')[0];
+  $('ns-rpe').value='';$('ns-duracion').value='';$('ns-ua').value='';
+  nsEvaPre=0;nsEvaPost=0;
+  $('ns-eva-pre-val').textContent='0';$('ns-eva-post-val').textContent='0';
+  openModal('modal-ses');
+}
+window.openNewSesModal=openNewSesModal;
+
+function stepNsEva(tipo,d){
+  if(tipo==='pre'){nsEvaPre=Math.max(0,Math.min(10,nsEvaPre+d));$('ns-eva-pre-val').textContent=nsEvaPre;}
+  else{nsEvaPost=Math.max(0,Math.min(10,nsEvaPost+d));$('ns-eva-post-val').textContent=nsEvaPost;}
+}
+window.stepNsEva=stepNsEva;
+
+function calcUA(){
+  const min=parseFloat($('ns-duracion').value)||0;
+  const rpe=parseFloat($('ns-rpe').value)||0;
+  if(min&&rpe)$('ns-ua').value=Math.round(min*rpe);
+  else toast('⚠️ Rellena duración y RPE primero');
+}
+window.calcUA=calcUA;
+
+async function saveSesion(){
+  const fecha=$('ns-fecha').value;
+  if(!fecha){toast('⚠️ La fecha es obligatoria');return;}
+  const ua=parseFloat($('ns-ua').value)||0;
+  const data={
+    pacienteId:curPacId,uid:curUser.uid,
+    fecha,nombre:$('ns-nombre').value||'Sesión',
+    evaPre:nsEvaPre,evaPost:nsEvaPost,
+    rpe:parseFloat($('ns-rpe').value)||null,
+    duracion:parseFloat($('ns-duracion').value)||null,
+    ua,
+    tecnicas:$('ns-tecnicas').value,
+    notas:$('ns-notas').value,
+    createdAt:new Date().toISOString()
+  };
+  await addDoc(collection(db,'sesiones'),data);
+  // Update patient stats
+  const sesSnap=await getDocs(query(collection(db,'sesiones'),where('pacienteId','==',curPacId)));
+  await updateDoc(doc(db,'pacientes',curPacId),{
+    ultimoEva:nsEvaPost||nsEvaPre,
+    numSesiones:sesSnap.size+1
+  });
+  closeModal('modal-ses');
+  await loadSesiones();
+  await loadPacientes();
+  toast('✅ Sesión guardada');
+}
+window.saveSesion=saveSesion;
+
+async function loadSesiones(){
+  const q=query(collection(db,'sesiones'),where('pacienteId','==',curPacId),orderBy('fecha','desc'));
+  const snap=await getDocs(q);
+  const ses=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const cont=$('ses-list-tab');
+  if(!ses.length){cont.innerHTML='<div class="empty"><div class="empty-icon">💊</div><strong>Sin sesiones</strong>Registra la primera sesión de tratamiento.</div>';return;}
+  cont.innerHTML=ses.map((s,i)=>{
+    const evaColPre=s.evaPre<=3?'var(--green)':s.evaPre<=6?'var(--amb)':'var(--red)';
+    const evaColPost=s.evaPost<=3?'var(--green)':s.evaPost<=6?'var(--amb)':'var(--red)';
+    const delta=s.evaPost-s.evaPre;
+    return `<div class="ses-item">
+      <div class="ses-hd">
+        <span class="ses-num">S${ses.length-i}</span>
+        <div class="ses-name">${s.nombre||'Sesión'} · ${s.fecha}</div>
+        <div style="display:flex;gap:5px;align-items:center">
+          ${s.ua?`<span class="badge badge-b">${s.ua} UA</span>`:''}
+          <button class="btn btn-red btn-xs" onclick="deleteSes('${s.id}')">✕</button>
+        </div>
+      </div>
+      <div class="ses-badges">
+        <span class="badge" style="background:var(--rlt);color:${evaColPre}">Pre: ${s.evaPre}/10</span>
+        <span class="badge" style="background:var(--glt);color:${evaColPost}">Post: ${s.evaPost}/10</span>
+        <span class="badge" style="background:${delta<=0?'var(--glt)':'var(--rlt)'};color:${delta<=0?'var(--green)':'var(--red)'}">Δ ${delta>0?'+':''}${delta}</span>
+        ${s.rpe?`<span class="badge badge-a">RPE ${s.rpe}</span>`:''}
+        ${s.duracion?`<span class="badge" style="background:var(--plt);color:var(--purple)">${s.duracion} min</span>`:''}
+      </div>
+      ${s.tecnicas?`<div style="font-size:11px;color:var(--ink3);margin-top:6px;padding-top:5px;border-top:1px solid var(--bd)">🔧 ${s.tecnicas}</div>`:''}
+      ${s.notas?`<div style="font-size:11px;color:var(--ink3);margin-top:4px">📝 ${s.notas}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+async function deleteSes(id){
+  if(!confirm('¿Eliminar esta sesión?'))return;
+  await deleteDoc(doc(db,'sesiones',id));
+  await loadSesiones();
+  toast('🗑 Sesión eliminada');
+}
+window.deleteSes=deleteSes;
+
+/* ── PERFIL DE RIESGO ── */
+const ROJAS=[
+  'Pérdida de peso inexplicada','Fiebre / sudoración nocturna',
+  'Historia de neoplasia','Déficit neurológico progresivo',
+  'Disfunción esfínteriana','Dolor nocturno no mecánico',
+  'Trauma vertebral / fractura','Uso prolongado corticoides'
+];
+const AMARILLAS=[
+  'Catastrofismo del dolor','Baja laboral prolongada',
+  'Pasividad / dependencia tto.','Ansiedad / depresión',
+  'Kinesofobia alta (TSK >37)','Expectativas negativas',
+  'Evitación del movimiento','Insatisfacción laboral'
+];
+
+async function loadRiesgo(){
+  // Load saved riesgo for patient
+  let riesgoData={rojas:{},amarillas:{},notas:''};
+  try{
+    const d=await getDoc(doc(db,'riesgo',curPacId));
+    if(d.exists())riesgoData=d.data();
+  }catch(e){}
+
+  // Render rojas
+  $('riesgo-rojas').innerHTML=ROJAS.map((r,i)=>`
+    <div class="riesgo-item">
+      <div class="riesgo-check r ${riesgoData.rojas?.[i]?'checked':''}" id="rr-${i}"
+        onclick="toggleRiesgo('r',${i})">${riesgoData.rojas?.[i]?'✓':''}</div>
+      <div class="riesgo-text">${r}</div>
+      <span class="riesgo-badge badge-r">🔴</span>
+    </div>`).join('');
+
+  // Render amarillas
+  $('riesgo-amarillas').innerHTML=AMARILLAS.map((a,i)=>`
+    <div class="riesgo-item">
+      <div class="riesgo-check a ${riesgoData.amarillas?.[i]?'checked':''}" id="ra-${i}"
+        onclick="toggleRiesgo('a',${i})">${riesgoData.amarillas?.[i]?'✓':''}</div>
+      <div class="riesgo-text">${a}</div>
+      <span class="riesgo-badge badge-a">🟡</span>
+    </div>`).join('');
+
+  $('riesgo-notas').value=riesgoData.notas||'';
+  window._riesgoData=riesgoData;
+}
+
+async function toggleRiesgo(tipo,idx){
+  if(!window._riesgoData)window._riesgoData={rojas:{},amarillas:{},notas:''};
+  const key=tipo==='r'?'rojas':'amarillas';
+  window._riesgoData[key][idx]=!window._riesgoData[key][idx];
+  const el=$(`r${tipo}-${idx}`);
+  if(el){
+    const checked=window._riesgoData[key][idx];
+    el.classList.toggle('checked',checked);
+    el.textContent=checked?'✓':'';
+  }
+  await saveRiesgo();
+}
+window.toggleRiesgo=toggleRiesgo;
+
+async function saveRiesgo(){
+  await setDoc(doc(db,'riesgo',curPacId),{...window._riesgoData,uid:curUser.uid,pacienteId:curPacId});
+}
+
+async function saveRiesgoNotas(){
+  if(!window._riesgoData)window._riesgoData={rojas:{},amarillas:{},notas:''};
+  window._riesgoData.notas=$('riesgo-notas').value;
+  await saveRiesgo();
+  toast('💾 Notas guardadas');
+}
+window.saveRiesgoNotas=saveRiesgoNotas;
+
+/* ── RESUMEN DE FASE ── */
+async function loadResumen(){
+  if(!curPacId)return;
+  const [sesSnap,valSnap]=await Promise.all([
+    getDocs(query(collection(db,'sesiones'),where('pacienteId','==',curPacId),orderBy('fecha'))),
+    getDocs(query(collection(db,'valoraciones'),where('pacienteId','==',curPacId),orderBy('fecha','desc')))
+  ]);
+  const ses=sesSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const vals=valSnap.docs.map(d=>({id:d.id,...d.data()}));
+
+  // Stats
+  if(ses.length){
+    const last=ses[ses.length-1];
+    const evaActual=last.evaPost??last.evaPre??0;
+    const col=evaActual<=3?'var(--green)':evaActual<=5?'var(--amb)':'var(--red)';
+    $('rs-eva').innerHTML=`<span style="color:${col}">${evaActual}</span><span class="stat-unit">/10</span>`;
+    const prev=ses.length>1?ses[ses.length-2]:null;
+    if(prev){
+      const d=evaActual-(prev.evaPost??prev.evaPre??0);
+      const el=$('rs-eva-d');
+      el.textContent=`${d>0?'▲ +':'▼ '}${Math.abs(d).toFixed(1)} sesión anterior`;
+      el.className='stat-d '+(d<=0?'up':'dn');
+    }
+    $('rs-ses').textContent=ses.length;
+    // Carga semana
+    const today=new Date();
+    const semUA=ses.filter(s=>{const d=(today-new Date(s.fecha))/(1000*86400);return d<=7;})
+      .reduce((a,s)=>a+(s.ua||0),0);
+    $('rs-carga').innerHTML=`${semUA}<span class="stat-unit">UA</span>`;
+    // ACWR
+    const acwr=calcACWR(ses);
+    if(acwr!==null){
+      $('rs-acwr').textContent=acwr.toFixed(2);
+      const el=$('rs-acwr-d');
+      if(acwr>=0.8&&acwr<=1.3){el.textContent='✅ Zona óptima';el.className='stat-d up';}
+      else if(acwr>1.3){el.textContent='⚠️ Spike de carga';el.className='stat-d dn';}
+      else{el.textContent='⬇ Infraentrenamiento';el.className='stat-d dn';}
+    }
+  }
+
+  // Gráfica EVA
+  drawEvaChart(ses);
+  drawACWRChart(ses);
+  drawCargaChart(ses);
+}
+
+function calcACWR(ses){
+  if(ses.length<4)return null;
+  const today=new Date();
+  const get=(days)=>ses.filter(s=>{const d=(today-new Date(s.fecha))/(1000*86400);return d<=days;});
+  const acute=get(7).reduce((a,s)=>a+(s.ua||0),0)/7;
+  const chronic=get(28).reduce((a,s)=>a+(s.ua||0),0)/28;
+  return chronic>0?acute/chronic:null;
+}
+
+/* ── CHARTS ── */
+function setupCanvas(id,h){
+  const cv=$(id);if(!cv)return null;
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.parentElement.offsetWidth;
+  cv.style.height=h+'px';cv.height=h*dpr;cv.width=W*dpr;
+  const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  return{ctx,W,H:h};
+}
+
+function drawLine(ctx,data,x0,y0,cW,cH,minV,maxV,color,fill=false){
+  if(!data.length)return;
+  const range=maxV-minV||1;
+  const xS=data.length>1?cW/(data.length-1):cW;
+  if(fill){
+    ctx.beginPath();
+    data.forEach((v,i)=>{const x=x0+i*xS,y=y0+cH-(v-minV)/range*cH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.lineTo(x0+(data.length-1)*xS,y0+cH);ctx.lineTo(x0,y0+cH);ctx.closePath();
+    ctx.fillStyle=color.replace(')',',0.1)').replace('rgb','rgba')||'rgba(41,171,226,0.1)';ctx.fill();
+  }
+  ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();
+  data.forEach((v,i)=>{const x=x0+i*xS,y=y0+cH-(v-minV)/range*cH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.stroke();
+  data.forEach((v,i)=>{
+    const x=x0+i*xS,y=y0+cH-(v-minV)/range*cH;
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fillStyle='#0e1117';ctx.fill();
+  });
+}
+
+function drawGrid(ctx,x0,y0,cW,cH,lines,minV,maxV,labels,decimals=1){
+  for(let i=0;i<=lines;i++){
+    const y=y0+cH*(1-i/lines);
+    ctx.strokeStyle='rgba(42,51,71,.8)';ctx.lineWidth=.8;
+    ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+cW,y);ctx.stroke();
+    ctx.fillStyle='#475569';ctx.font='9px DM Mono,monospace';ctx.textAlign='right';
+    ctx.fillText((minV+(maxV-minV)*i/lines).toFixed(decimals),x0-4,y+3);
+  }
+  if(labels.length){
+    ctx.fillStyle='#475569';ctx.font='8px DM Mono,monospace';ctx.textAlign='center';
+    const step=Math.ceil(labels.length/8);
+    const xS=labels.length>1?cW/(labels.length-1):cW;
+    labels.forEach((l,i)=>{if(i%step===0)ctx.fillText(l.substring(5),x0+i*xS,y0+cH+14);});
+  }
+}
+
+function drawEvaChart(ses){
+  const c=setupCanvas('ch-eva',160);if(!c)return;
+  const{ctx,W,H}=c;
+  const pad={t:16,r:14,b:24,l:32};
+  const cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  ctx.clearRect(0,0,W,H);
+  if(!ses.length)return;
+  const labels=ses.map(s=>s.fecha);
+  drawGrid(ctx,pad.l,pad.t,cW,cH,5,0,10,labels,0);
+  drawLine(ctx,ses.map(s=>s.evaPre??0),pad.l,pad.t,cW,cH,0,10,'#ef4444',true);
+  drawLine(ctx,ses.map(s=>s.evaPost??s.evaPre??0),pad.l,pad.t,cW,cH,0,10,'#22c55e',false);
+  // Leyenda
+  ctx.fillStyle='#ef4444';ctx.fillRect(pad.l,4,10,6);
+  ctx.fillStyle='#94a3b8';ctx.font='8.5px DM Sans,sans-serif';ctx.textAlign='left';ctx.fillText('EVA Pre',pad.l+14,10);
+  ctx.fillStyle='#22c55e';ctx.fillRect(pad.l+65,4,10,6);
+  ctx.fillStyle='#94a3b8';ctx.fillText('EVA Post',pad.l+79,10);
+}
+
+function drawACWRChart(ses){
+  const c=setupCanvas('ch-acwr',160);if(!c)return;
+  const{ctx,W,H}=c;
+  const pad={t:16,r:14,b:24,l:34};
+  const cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  ctx.clearRect(0,0,W,H);
+  if(ses.length<2)return;
+  const acwrData=ses.map((_,i)=>{
+    const sub=ses.slice(0,i+1);
+    const today=new Date(ses[i].fecha);
+    const get=(d)=>sub.filter(s=>(today-new Date(s.fecha))/(1000*86400)<=d);
+    const ac=get(7).reduce((a,s)=>a+(s.ua||0),0)/7;
+    const cr=get(28).reduce((a,s)=>a+(s.ua||0),0)/28;
+    return cr>0?Math.round(ac/cr*100)/100:null;
+  }).filter(v=>v!==null);
+  if(!acwrData.length)return;
+  const labels=ses.slice(ses.length-acwrData.length).map(s=>s.fecha);
+  // Sweet spot band
+  const range=2-0;
+  const y1=pad.t+cH*(1-(1.3-0)/range);
+  const y2=pad.t+cH*(1-(0.8-0)/range);
+  ctx.fillStyle='rgba(34,197,94,.08)';ctx.fillRect(pad.l,y1,cW,y2-y1);
+  ctx.strokeStyle='rgba(34,197,94,.25)';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(pad.l,y1);ctx.lineTo(pad.l+cW,y1);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(pad.l,y2);ctx.lineTo(pad.l+cW,y2);ctx.stroke();
+  ctx.setLineDash([]);
+  drawGrid(ctx,pad.l,pad.t,cW,cH,4,0,2,labels,2);
+  drawLine(ctx,acwrData,pad.l,pad.t,cW,cH,0,2,'#f59e0b',false);
+}
+
+function drawCargaChart(ses){
+  const c=setupCanvas('ch-carga',180);if(!c)return;
+  const{ctx,W,H}=c;
+  const pad={t:20,r:14,b:28,l:36};
+  const cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  ctx.clearRect(0,0,W,H);
+  if(!ses.length)return;
+  const labels=ses.map(s=>s.fecha);
+  const uas=ses.map(s=>s.ua||0);
+  const rpes=ses.map(s=>(s.rpe||0)*10); // escalar RPE para visualizar
+  const maxV=Math.max(...uas,...rpes,1);
+  // Grid
+  [0,.25,.5,.75,1].forEach(f=>{
+    const y=pad.t+cH*(1-f);
+    ctx.strokeStyle='rgba(42,51,71,.8)';ctx.lineWidth=.8;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cW,y);ctx.stroke();
+    ctx.fillStyle='#475569';ctx.font='9px DM Mono,monospace';ctx.textAlign='right';
+    ctx.fillText(Math.round(maxV*f),pad.l-4,y+3);
+  });
+  // Bars UA
+  const bW=cW/ses.length*.45;
+  const gap=cW/ses.length;
+  ses.forEach((s,i)=>{
+    const ua=s.ua||0;
+    const bH=ua/maxV*cH;
+    const x=pad.l+i*gap+(gap-bW)/2;
+    const grad=ctx.createLinearGradient(x,pad.t+cH-bH,x,pad.t+cH);
+    grad.addColorStop(0,'#29ABE2');grad.addColorStop(1,'rgba(41,171,226,.3)');
+    ctx.fillStyle=grad;ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x,pad.t+cH-bH,bW,bH,3);
+    else ctx.rect(x,pad.t+cH-bH,bW,bH);
+    ctx.fill();
+    if(labels[i]){ctx.fillStyle='#475569';ctx.font='8px DM Mono,monospace';ctx.textAlign='center';ctx.fillText(labels[i].substring(5),x+bW/2,H-8);}
+  });
+  // Line RPE
+  if(ses.some(s=>s.rpe)){
+    drawLine(ctx,rpes,pad.l+gap/2,pad.t,cW-gap,cH,0,maxV,'#f59e0b',false);
+  }
+  // Leyenda
+  ctx.fillStyle='#29ABE2';ctx.fillRect(pad.l,6,10,6);
+  ctx.fillStyle='#94a3b8';ctx.font='8.5px DM Sans,sans-serif';ctx.textAlign='left';ctx.fillText('Carga UA',pad.l+14,12);
+  ctx.fillStyle='#f59e0b';ctx.fillRect(pad.l+72,6,10,6);
+  ctx.fillStyle='#94a3b8';ctx.fillText('RPE ×10',pad.l+86,12);
+}
+
+// Expose globals
+window.openNewPacModal=openNewPacModal;
+window.savePaciente=savePaciente;
+window.openNewValModal=openNewValModal;
+window.saveValoracion=saveValoracion;
+window.openNewObjModal=openNewObjModal;
+window.saveObjetivo=saveObjetivo;
+window.openNewSesModal=openNewSesModal;
+window.saveSesion=saveSesion;
+window.calcUA=calcUA;
+window.saveRiesgoNotas=saveRiesgoNotas;
+window.toggleRiesgo=toggleRiesgo;
+window.deleteVal=deleteVal;
+window.deleteObj=deleteObj;
+window.deleteSes=deleteSes;
+window.deletePaciente=deletePaciente;
+window.filterPacientes=filterPacientes;
+window.openPaciente=openPaciente;
+window.switchTab=switchTab;
+window.navToTab=navToTab;
+window.doLogin=doLogin;
+window.doLogout=doLogout;
+
+// Resize charts on window resize
+let resizeTimer;
+window.addEventListener('resize',()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{
+    if(curPacId&&document.getElementById('tab-resumen').classList.contains('active'))loadResumen();
+  },200);
+});
+
+// Touch improvements
+document.addEventListener('touchstart',()=>{},{passive:true});
+document.addEventListener('dblclick',e=>{
+  if(!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))e.preventDefault();
+},{passive:false});
+
+</script>
+</body>
+</html>
